@@ -114,6 +114,7 @@ export function createMeRouter(store: FitnessStore, options: MeRouteOptions = {}
     response.json({
       account: user,
       weeklyActivity: data.weeklyActivity,
+      streaks: data.streaks,
       totals: data.totals,
       progression: getLevelProgress(data.totals.points),
       recentWorkouts: data.recentWorkouts,

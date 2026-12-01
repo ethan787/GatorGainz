@@ -77,6 +77,7 @@ describePostgres('PostgreSQL account summary (dashboard and profile)', () => {
       { date: '2026-11-28', workouts: 0, activeMinutes: 0 },
       { date: '2026-11-29', workouts: 0, activeMinutes: 0 },
     ]);
+    expect(body.streaks).toEqual({ current: 0, longest: 3 });
   });
 
   it('agrees with independent SQL over the stored rows', async () => {
@@ -131,7 +132,7 @@ describePostgres('PostgreSQL account summary (dashboard and profile)', () => {
     expect(a.goals.some((g) => g.title.startsWith('B only'))).toBe(false);
   });
 
-  it('updates totals and goal progress after a new workout is saved', async () => {
+  it('updates totals, weekly activity, streaks, and goal progress after a new workout is saved', async () => {
     const cookie = await signIn(app, ACCOUNT_A.email);
     const saved = await request(app)
       .post('/api/workouts')
@@ -154,6 +155,12 @@ describePostgres('PostgreSQL account summary (dashboard and profile)', () => {
       scoredWorkouts: 6,
     });
     expect(body.recentWorkouts[0].name).toBe('Fourth this week');
+    expect(body.weeklyActivity).toContainEqual({
+      date: '2026-11-27',
+      workouts: 1,
+      activeMinutes: 40,
+    });
+    expect(body.streaks).toEqual({ current: 4, longest: 4 });
     expect(body.goals.find((g) => g.title === 'Four this week')).toMatchObject({
       completedWorkouts: 4,
       percentComplete: 100,
